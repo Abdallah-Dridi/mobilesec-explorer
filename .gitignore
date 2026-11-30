@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.playwright-cli/
+output/playwright/
+tmp/
+*.webm
+*.mp4
+.DS_Store
+
+.venv/
+__pycache__/
