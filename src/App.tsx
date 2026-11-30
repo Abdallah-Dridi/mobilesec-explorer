@@ -4,12 +4,14 @@ import {
   AlertTriangle,
   ArrowRight,
   Binary,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
   Database,
   Fingerprint,
+  FlaskConical,
   KeyRound,
   LockKeyhole,
   Network,
@@ -21,6 +23,7 @@ import {
   Server,
   ShieldAlert,
   ShieldCheck,
+  Signal,
   Smartphone,
   Wifi
 } from "lucide-react";
@@ -31,9 +34,61 @@ import type { DiagramNode, GenerationId, GenerationSecurityProfile, LearningActo
 
 const zoneLabel: Record<DiagramNode["zone"], string> = {
   terminal: "Terminal",
-  radio: "Accès radio",
-  core: "Cœur réseau",
+  radio: "Acces radio",
+  core: "Coeur reseau",
   external: "Externe"
+};
+
+const deviceEvolution: Record<GenerationId, {
+  year: string;
+  era: string;
+  headline: string;
+  network: string;
+  security: string;
+  compromise: string;
+  screenTitle: string;
+  screenLines: string[];
+}> = {
+  "2g": {
+    year: "1991",
+    era: "Le mobile devient numerique",
+    headline: "Une SIM, une identite, un premier secret partage.",
+    network: "Voix numerique et SMS sur GSM",
+    security: "Ki, RAND, SRES, Kc et chiffrement A5",
+    compromise: "Le mobile ne sait pas prouver que la BTS est legitime.",
+    screenTitle: "GSM",
+    screenLines: ["TMSI READY", "A5 LINK", "NETWORK ?"]
+  },
+  "3g": {
+    year: "2001",
+    era: "Internet arrive dans la poche",
+    headline: "Le telephone commence enfin a verifier le reseau.",
+    network: "Voix, navigation et donnees UMTS",
+    security: "AKA mutuel, AUTN, CK et IK",
+    compromise: "Le coeur historique et SS7 restent des zones sensibles.",
+    screenTitle: "UMTS",
+    screenLines: ["AUTN OK", "CK  LOCKED", "IK  VERIFIED"]
+  },
+  "4g": {
+    year: "2009",
+    era: "Le smartphone devient tout IP",
+    headline: "Une hierarchie de cles separe chaque usage.",
+    network: "Applications, video et voix sur LTE/EPC",
+    security: "EPS-AKA, KASME, cles NAS, RRC et user plane",
+    compromise: "Diameter et GTP agrandissent la surface d'attaque.",
+    screenTitle: "LTE",
+    screenLines: ["EPS-AKA", "KASME", "NAS  SECURE"]
+  },
+  "5g": {
+    year: "2019",
+    era: "Le reseau devient logiciel",
+    headline: "La 5G SA peut dissimuler l’identite permanente.",
+    network: "5G NR, slicing, IoT massif et coeur cloud",
+    security: "SUCI, 5G-AKA, KSEAF, KAMF et protection SBA",
+    compromise: "Les API, le cloud et les slices deviennent la nouvelle frontiere.",
+    screenTitle: "5G",
+    screenLines: ["SUCI ACTIVE", "KSEAF READY", "SLICE 01"]
+  }
 };
 
 const generationStory: Record<GenerationId, {
@@ -51,97 +106,186 @@ const generationStory: Record<GenerationId, {
   "2g": {
     shortName: "GSM",
     standard: "Circuit + radio",
-    identity: "L'identité permanente peut réapparaître sur l'interface radio.",
+    identity: "L'identite permanente peut reapparaitre sur l'interface radio.",
     identityCode: "IMSI / TMSI",
-    trust: "Le réseau vérifie la SIM, mais la SIM ne vérifie pas la BTS.",
+    trust: "Le reseau verifie la SIM, mais la SIM ne verifie pas la BTS.",
     trustCode: "RAND -> SRES",
-    keys: "Une clé de session protège principalement le lien radio.",
+    keys: "Une cle de session protege principalement le lien radio.",
     keyCode: "Ki -> Kc -> A5",
-    exposure: "Une fausse BTS peut demander l'identité et imposer A5/0.",
-    protection: "TMSI renouvele, A5 faible désactivé et détection des cellules anormales."
+    exposure: "Une fausse BTS peut demander l'identite et imposer A5/0.",
+    protection: "TMSI renouvele, A5 faible desactive et detection des cellules anormales."
   },
   "3g": {
     shortName: "UMTS",
-    standard: "Radio + cœur hybride",
-    identity: "L'identité temporaire reste la representation courante de l'abonné.",
+    standard: "Radio + coeur hybride",
+    identity: "L'identite temporaire reste la representation courante de l'abonne.",
     identityCode: "IMSI / TMSI",
-    trust: "AUTN permet à la USIM de vérifier l'origine et la fraîcheur du défi.",
+    trust: "AUTN permet a la USIM de verifier l'origine et la fraicheur du defi.",
     trustCode: "RAND + AUTN <-> RES",
-    keys: "Confidentialité et intégrité obtiennent des clés distinctes.",
+    keys: "Confidentialite et integrite obtiennent des cles distinctes.",
     keyCode: "CK + IK",
     exposure: "La radio progresse, mais l'interconnexion SS7 reste une frontiere fragile.",
-    protection: "AKA mutuel, contrôle SQN et filtrage de la signalisation inter-opérateur."
+    protection: "AKA mutuel, controle SQN et filtrage de la signalisation inter-operateur."
   },
   "4g": {
     shortName: "LTE / EPC",
-    standard: "Cœur tout IP",
-    identity: "Le GUTI limite l'usage de l'IMSI après l'attachement initial.",
+    standard: "Coeur tout IP",
+    identity: "Le GUTI limite l'usage de l'IMSI apres l'attachement initial.",
     identityCode: "IMSI -> GUTI",
     trust: "EPS-AKA conserve AUTN et ancre la confiance dans le MME.",
     trustCode: "EPS-AKA",
-    keys: "Une hiérarchie isole NAS, contrôle radio et données utilisateur.",
+    keys: "Une hierarchie isole NAS, controle radio et donnees utilisateur.",
     keyCode: "KASME -> KNAS / KRRC / KUP",
-    exposure: "Diameter, GTP et les pairs IP agrandissent le périmètre a defendre.",
+    exposure: "Diameter, GTP et les pairs IP agrandissent le perimetre a defendre.",
     protection: "Pare-feu Diameter/GTP, SecGW et separation stricte des plans."
   },
   "5g": {
     shortName: "NR / 5GC",
-    standard: "Cœur cloud et API",
-    identity: "En 5G SA, SUCI dissimule le SUPI avec un schéma ECIES non nul; le schéma nul ne le protège pas.",
+    standard: "Coeur cloud et API",
+    identity: "En 5G SA, SUCI dissimule le SUPI avec un schema ECIES non nul; le schema nul ne le protege pas.",
     identityCode: "SUPI -> SUCI",
-    trust: "La preuve est liée au réseau servant et verifiee par AUSF/UDM.",
+    trust: "La preuve est liee au reseau servant et verifiee par AUSF/UDM.",
     trustCode: "5G-AKA / EAP-AKA'",
-    keys: "Les clés sont dérivées selon la fonction et le contexte d'accès.",
+    keys: "Les cles sont derivees selon la fonction et le contexte d'acces.",
     keyCode: "KSEAF -> KAMF -> KgNB",
     exposure: "Les API SBA, le slicing et l'orchestration cloud deviennent critiques.",
-    protection: "mTLS, OAuth, SEPP, isolation des slices et contrôle zero-trust."
+    protection: "mTLS, OAuth, SEPP, isolation des slices et controle zero-trust."
   }
 };
 
-const views = {
-  compare: "Comparateur",
-  explore: "Architecture et risques",
-  learn: "Authentification",
-  sources: "Bibliographie"
-} as const;
-
 function App() {
-  const [view, setView] = useState<keyof typeof views>("compare");
   const [selectedId, setSelectedId] = useState<GenerationId>("4g");
   const [activeNode, setActiveNode] = useState<string | null>(null);
-  const selected = generations.find(g => g.id === selectedId)!;
-  function selectGeneration(id: GenerationId) {
-    setSelectedId(id);
-    setActiveNode(null);
-  }
+  const [view, setView] = useState<"learn" | "explore">("learn");
+
+  const selected = useMemo(
+    () => generations.find((generation) => generation.id === selectedId) ?? generations[0],
+    [selectedId]
+  );
+
+  const visibleAttacks = attackScenarios.filter((attack) => attack.impactedGenerations.includes(selectedId));
 
   return (
     <main className={`app-shell active-${selectedId}`}>
-      <header className="masthead">
-        <div className="wordmark"><RadioTower aria-hidden="true" size={24} /> MobileSec Explorer</div>
-        <span>Abdallah Dridi</span>
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">Projet securite des reseaux mobiles</p>
+          <h1>MobileSec Explorer</h1>
+          <p className="subtitle">
+            Comprendre la securite mobile en faisant circuler les messages, en suivant les cles
+            et en prenant les decisions d'un analyste reseau.
+          </p>
+        </div>
+        <div className="status-pill">
+          <ShieldCheck size={18} />
+          <span>2G-5G</span>
+        </div>
       </header>
-      <nav className="chapter-nav" aria-label="Rubriques">
-        {(Object.keys(views) as (keyof typeof views)[]).map(key =>
-          <button key={key} type="button" aria-pressed={key === view} onClick={() => setView(key)}>{views[key]}</button>
-        )}
+
+      <nav className="view-switcher" aria-label="Mode d'apprentissage">
+        <button
+          type="button"
+          className={view === "learn" ? "active" : ""}
+          onClick={() => setView("learn")}
+        >
+          <FlaskConical size={18} />
+          Apprendre par la pratique
+        </button>
+        <button
+          type="button"
+          className={view === "explore" ? "active" : ""}
+          onClick={() => setView("explore")}
+        >
+          <BookOpen size={18} />
+          Explorer le cours
+        </button>
       </nav>
-      <header className="chapter-title">
-        <h1>{view === "compare" ? "Sécurité des réseaux mobiles" : views[view]}</h1>
-        {view === "compare" && <p>Du GSM à la 5G autonome</p>}
-      </header>
-      <div hidden={view !== "compare"}><Comparison /></div>
-      {view !== "compare" && <fieldset className="network-selector">
-        <legend>Réseau étudié</legend>
-        {generations.map(g => <button key={g.id} aria-pressed={g.id === selectedId} onClick={() => selectGeneration(g.id)}>{g.name}</button>)}
-      </fieldset>}
-      {view === "learn" && <LearningLab key={selected.id} profile={selected} />}
-      {view === "explore" && <ExploreCourse profile={selected} selectedId={selectedId}
-        activeNode={activeNode} onSelectNode={setActiveNode}
-        attacks={attackScenarios.filter(a => a.impactedGenerations.includes(selectedId))}
-        onSelectGeneration={selectGeneration} />}
-      {view === "sources" && <References referenceIds={selected.references} />}
+
+      <DeviceEvolution
+        selectedId={selectedId}
+        onSelect={(generationId) => {
+          setSelectedId(generationId);
+          setActiveNode(null);
+        }}
+      />
+
+      <p className="scope-note">Support pedagogique : sequences simplifiees, sans connexion a un reseau telecom ni attaque reelle. La vue 5G decrit le mode SA; le mode NSA repose sur l’EPC LTE. <a href="#comparison">Comparer les six criteres</a> · <a href="#references">Sources</a></p>
+
+      <ContextRail
+        selectedId={selectedId}
+        view={view}
+        onSelect={(id) => {
+          setSelectedId(id);
+          setActiveNode(null);
+        }}
+      />
+
+      {view === "learn" ? (
+        <LearningLab key={selected.id} profile={selected} />
+      ) : (
+        <ExploreCourse
+          profile={selected}
+          selectedId={selectedId}
+          activeNode={activeNode}
+          onSelectNode={setActiveNode}
+          attacks={visibleAttacks}
+          onSelectGeneration={(id) => {
+            setSelectedId(id);
+            setActiveNode(null);
+          }}
+        />
+      )}
+
+      <Comparison />
+      <References referenceIds={selected.references} />
     </main>
+  );
+}
+
+function ContextRail({
+  selectedId,
+  view,
+  onSelect
+}: {
+  selectedId: GenerationId;
+  view: "learn" | "explore";
+  onSelect: (id: GenerationId) => void;
+}) {
+  return (
+    <nav className="context-rail" aria-label="Contexte de navigation">
+      <div className="context-generation">
+        <Signal size={16} />
+        <span>Generation active</span>
+        <strong>{selectedId.toUpperCase()}</strong>
+      </div>
+      <div className="rail-generations" aria-label="Changer de generation">
+        {generations.map((generation) => (
+          <button
+            type="button"
+            key={generation.id}
+            className={generation.id === selectedId ? "active" : ""}
+            onClick={() => onSelect(generation.id)}
+            aria-label={`Afficher ${generation.name}`}
+            aria-pressed={generation.id === selectedId}
+          >
+            {generation.id.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      <div className="rail-topics">
+        {view === "learn" ? (
+          <a href="#protocol-lab">Protocole</a>
+        ) : (
+          <>
+            <a href="#architecture">Architecture</a>
+            <a href="#trust">Confiance</a>
+            <a href="#threats">Attaques</a>
+            <a href="#evolution">Evolution</a>
+            <a href="#comparison">Comparaison</a>
+          </>
+        )}
+      </div>
+    </nav>
   );
 }
 
@@ -167,7 +311,7 @@ function ExploreCourse({
       <section className="exhibit-section architecture-exhibit" id="architecture">
         <SectionHeading
           marker="01 / TOPOLOGIE"
-          title={`Architecture du réseau ${story.shortName}`}
+          title={`Entrez dans le reseau ${story.shortName}`}
           text={profile.architecture}
           icon={<Network size={22} />}
         />
@@ -182,14 +326,14 @@ function ExploreCourse({
       <section className="exhibit-section trust-exhibit" id="trust">
         <SectionHeading
           marker="02 / CHAINE DE CONFIANCE"
-          title="De l'identité à la clé de session"
-          text="Chaque étape repond à une question differente : qui se presente, qui est digne de confiance et quelle clé protège ensuite le trafic."
+          title="De l'identite a la cle de session"
+          text="Chaque etape repond a une question differente : qui se presente, qui est digne de confiance et quelle cle protege ensuite le trafic."
           icon={<Fingerprint size={22} />}
         />
         <div className="trust-flow">
-          <TrustStage number="01" icon={<Fingerprint />} label="Identité" code={story.identityCode} text={story.identity} />
+          <TrustStage number="01" icon={<Fingerprint />} label="Identite" code={story.identityCode} text={story.identity} />
           <ArrowRight className="trust-arrow" aria-hidden="true" />
-          <TrustStage number="02" icon={<Wifi />} label="Preuve réseau" code={story.trustCode} text={story.trust} />
+          <TrustStage number="02" icon={<Wifi />} label="Preuve reseau" code={story.trustCode} text={story.trust} />
           <ArrowRight className="trust-arrow" aria-hidden="true" />
           <TrustStage number="03" icon={<LockKeyhole />} label="Protection" code={story.keyCode} text={story.keys} />
         </div>
@@ -246,7 +390,7 @@ function ThreatWorkbench({
   const external = profile.diagramNodes.find((node) => node.zone === "external");
   const route = [terminal, radio, core, auth, external].filter(Boolean) as DiagramNode[];
   const phaseText = phase === "normal"
-    ? "Le trafic suit le chemin nominal et les contrôles attendus restent actifs."
+    ? "Le trafic suit le chemin nominal et les controles attendus restent actifs."
     : phase === "attack"
       ? attack.description
       : attack.countermeasures.join(" · ");
@@ -255,13 +399,13 @@ function ThreatWorkbench({
     <section className="exhibit-section threat-exhibit" id="threats">
       <SectionHeading
         marker="03 / SURFACE D'ATTAQUE"
-        title="Observez l'incident traverser le réseau"
+        title="Observez l'incident traverser le reseau"
         text={story.exposure}
         icon={<ShieldAlert size={22} />}
       />
       <div className="threat-workbench">
         <aside className="threat-selector">
-          <span className="workbench-label">SCÉNARIO ACTIF</span>
+          <span className="workbench-label">SCENARIO ACTIF</span>
           {attacks.map((item, index) => (
             <button
               type="button"
@@ -279,12 +423,12 @@ function ThreatWorkbench({
           ))}
         </aside>
         <div className={`threat-stage phase-${phase} attack-${attack.id}`}>
-          <div className="phase-switch" aria-label="Etat du réseau">
+          <div className="phase-switch" aria-label="Etat du reseau">
             <button type="button" className={phase === "normal" ? "active" : ""} onClick={() => setPhase("normal")}><Activity size={16} /> Normal</button>
             <button type="button" className={phase === "attack" ? "active" : ""} onClick={() => setPhase("attack")}><Radar size={16} /> Attaque</button>
-            <button type="button" className={phase === "secured" ? "active" : ""} onClick={() => setPhase("secured")}><ShieldCheck size={16} /> Protège</button>
+            <button type="button" className={phase === "secured" ? "active" : ""} onClick={() => setPhase("secured")}><ShieldCheck size={16} /> Protege</button>
           </div>
-          <div className="attack-route" aria-label={`Parcours réseau: ${phase}`}>
+          <div className="attack-route" aria-label={`Parcours reseau: ${phase}`}>
             {route.map((node, index) => (
               <div className={`route-stop stop-${node.zone}`} key={`${node.id}-${index}`}>
                 <span className="route-node">
@@ -297,7 +441,7 @@ function ThreatWorkbench({
             ))}
           </div>
           <div className="phase-readout" aria-live="polite">
-            <span>{phase === "normal" ? "CHEMIN NOMINAL" : phase === "attack" ? "SCÉNARIO ILLUSTRE" : "CONTRÔLE PROPOSE"}</span>
+            <span>{phase === "normal" ? "CHEMIN NOMINAL" : phase === "attack" ? "SCENARIO ILLUSTRE" : "CONTROLE PROPOSE"}</span>
             <h3>{phase === "attack" ? attack.title : phase === "secured" ? "Chemin renforce" : story.standard}</h3>
             <p>{phaseText}</p>
           </div>
@@ -306,7 +450,7 @@ function ThreatWorkbench({
             <ArrowRight aria-hidden="true" />
             <div><ShieldAlert size={18} /><span>Attaque</span><strong>{attack.title}</strong></div>
             <ArrowRight aria-hidden="true" />
-            <div><ShieldCheck size={18} /><span>Réponse</span><strong>{attack.countermeasures[0]}</strong></div>
+            <div><ShieldCheck size={18} /><span>Reponse</span><strong>{attack.countermeasures[0]}</strong></div>
           </div>
         </div>
       </div>
@@ -318,24 +462,24 @@ function SecurityEvolution({ selectedId, onSelect }: { selectedId: GenerationId;
   return (
     <section className="exhibit-section evolution-exhibit" id="evolution">
       <SectionHeading
-        marker="04 / ÉVOLUTION"
+        marker="04 / EVOLUTION"
         title="Une faiblesse corrigee, une nouvelle frontiere"
-        text="Suivez la progression de la confiance, de l'identité et des clés sans perdre de vue la surface d'attaque qui se deplace."
+        text="Suivez la progression de la confiance, de l'identite et des cles sans perdre de vue la surface d'attaque qui se deplace."
         icon={<Binary size={22} />}
       />
       <div className="security-evolution-strip">
-        {generations.map((génération, index) => {
-          const story = generationStory[génération.id];
+        {generations.map((generation, index) => {
+          const story = generationStory[generation.id];
           return (
             <button
               type="button"
-              key={génération.id}
-              className={génération.id === selectedId ? "active" : ""}
-              onClick={() => onSelect(génération.id)}
-              aria-pressed={génération.id === selectedId}
+              key={generation.id}
+              className={generation.id === selectedId ? "active" : ""}
+              onClick={() => onSelect(generation.id)}
+              aria-pressed={generation.id === selectedId}
             >
               <span className="evolution-index">0{index + 1}</span>
-              <strong>{génération.id.toUpperCase()}</strong>
+              <strong>{generation.id.toUpperCase()}</strong>
               <small>{story.shortName}</small>
               <code>{story.trustCode}</code>
               <p>{story.trust}</p>
@@ -343,6 +487,111 @@ function SecurityEvolution({ selectedId, onSelect }: { selectedId: GenerationId;
             </button>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+function DeviceEvolution({
+  selectedId,
+  onSelect
+}: {
+  selectedId: GenerationId;
+  onSelect: (id: GenerationId) => void;
+}) {
+  const selectedGeneration = generations.find((generation) => generation.id === selectedId) ?? generations[0];
+  const evolution = deviceEvolution[selectedId];
+  const hasKeypad = selectedId === "2g" || selectedId === "3g";
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const index = generations.findIndex((generation) => generation.id === selectedId);
+    const itemWidth = track.scrollWidth / generations.length;
+    track.scrollTo({
+      left: Math.max(0, itemWidth * index - track.clientWidth / 2 + itemWidth / 2),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
+  }, [selectedId]);
+
+  return (
+    <section className={`device-evolution era-${selectedId}`} aria-label="Evolution des telephones mobiles">
+      <div className="evolution-copy">
+        <span className="evolution-year">{evolution.year}</span>
+        <p className="evolution-era">{evolution.era}</p>
+        <h2>{evolution.headline}</h2>
+        <p className="evolution-network">{evolution.network}</p>
+      </div>
+
+      <div className="device-stage" aria-live="polite">
+        <div className={`phone-model phone-${selectedId}`} aria-label={`Telephone de l'ere ${selectedGeneration.name}`}>
+          {selectedId === "2g" && <span className="phone-antenna" />}
+          <span className="phone-speaker" />
+          {selectedId === "5g" && <span className="phone-camera" />}
+          <div className="phone-screen">
+            <div className="screen-status">
+              <span className="signal-bars"><i /><i /><i /><i /></span>
+              <b>{selectedId.toUpperCase()}</b>
+              <span className="battery"><i /></span>
+            </div>
+            <div className="screen-content">
+              <span>{evolution.screenTitle}</span>
+              <strong>{evolution.screenLines[0]}</strong>
+              {!hasKeypad && (
+                <div className="screen-key-chain" aria-hidden="true">
+                  <span>{selectedId === "4g" ? "Ki / CK / IK" : "SUPI"}</span>
+                  <i />
+                  <span>{selectedId === "4g" ? "KASME" : "KSEAF"}</span>
+                  <i />
+                  <span>{selectedId === "4g" ? "NAS · AS" : "KAMF · KgNB"}</span>
+                </div>
+              )}
+              <code>{evolution.screenLines[1]}</code>
+              <code>{evolution.screenLines[2]}</code>
+            </div>
+          </div>
+          {hasKeypad ? (
+            <div className="phone-controls" aria-hidden="true">
+              <div className="navigation-key"><i /></div>
+              <div className="number-pad">
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((key) => <span key={key}>{key}</span>)}
+              </div>
+            </div>
+          ) : (
+            <span className={selectedId === "4g" ? "home-key" : "gesture-key"} />
+          )}
+        </div>
+        <span className="device-caption">{selectedGeneration.name}</span>
+      </div>
+
+      <aside className="evolution-notes">
+        <div>
+          <span>PROGRES SECURITE</span>
+          <strong>{evolution.security}</strong>
+        </div>
+        <div>
+          <span>NOUVEAU COMPROMIS</span>
+          <strong>{evolution.compromise}</strong>
+        </div>
+        <p><ShieldCheck size={18} /> La forme change. Le modele de confiance aussi.</p>
+      </aside>
+
+      <div className="evolution-track" ref={trackRef} role="group" aria-label="Choisir une generation mobile">
+        <span className="track-line" />
+        {generations.map((generation) => (
+          <button
+            type="button"
+            key={generation.id}
+            className={generation.id === selectedId ? "active" : ""}
+            onClick={() => onSelect(generation.id)}
+            aria-pressed={generation.id === selectedId}
+          >
+            <span className={`mini-phone mini-${generation.id}`} aria-hidden="true"><i /></span>
+            <strong>{generation.id.toUpperCase()}</strong>
+            <small>{deviceEvolution[generation.id].year}</small>
+          </button>
+        ))}
       </div>
     </section>
   );
@@ -395,9 +644,9 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
   const coreNodes = profile.diagramNodes.filter((node) => node.zone === "core");
   const authNode = coreNodes.find((node) => /HLR|HSS|AUSF|authent|AKA|vecteur/i.test(`${node.id} ${node.label} ${node.role}`));
   const actorMeta: Record<LearningActorId, { label: string; caption: string; icon: React.ReactNode }> = {
-    device: { label: terminal?.label ?? "UE", caption: "Abonné", icon: <Smartphone size={22} /> },
-    radio: { label: radio?.label ?? "Radio", caption: "Accès radio", icon: <RadioTower size={22} /> },
-    core: { label: coreNodes[0]?.label ?? "Cœur", caption: "Contrôle", icon: <Server size={22} /> },
+    device: { label: terminal?.label ?? "UE", caption: "Abonne", icon: <Smartphone size={22} /> },
+    radio: { label: radio?.label ?? "Radio", caption: "Acces radio", icon: <RadioTower size={22} /> },
+    core: { label: coreNodes[0]?.label ?? "Coeur", caption: "Controle", icon: <Server size={22} /> },
     auth: { label: authNode?.label ?? "AuC", caption: "Authentification", icon: <Database size={22} /> }
   };
   const progress = Math.round((((maxSeen + 1) / steps.length) * 80) + (isCorrect ? 20 : 0));
@@ -423,7 +672,7 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
       <header className="mission-header">
         <div>
           <span className="mission-number">MISSION 01</span>
-          <h2>Échange d’authentification</h2>
+          <h2>Faire entrer un abonne sur le reseau</h2>
           <p>Suivez chaque message, puis utilisez ce que vous avez compris pour traiter un incident.</p>
         </div>
         <div className="mission-progress" aria-label={`Progression ${progress}%`}>
@@ -437,8 +686,8 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
         <article className="panel protocol-lab">
           <div className="lab-title-row">
             <div>
-              <span className="section-label">SÉQUENCE PÉDAGOGIQUE</span>
-              <h3>{profile.name} · Étape {stepIndex + 1}/{steps.length}</h3>
+              <span className="section-label">SEQUENCE PEDAGOGIQUE</span>
+              <h3>{profile.name} · Etape {stepIndex + 1}/{steps.length}</h3>
             </div>
             <button className="icon-button" type="button" onClick={resetMission} title="Recommencer" aria-label="Recommencer">
               <RotateCcw size={18} />
@@ -452,7 +701,7 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
               width={sequenceWidth}
               height={sequenceHeight}
               role="group"
-              aria-label={`Séquence d'authentification ${profile.name}`}
+              aria-label={`Sequence d'authentification ${profile.name}`}
             >
               <defs>
                 <marker id={`sequence-arrow-future-${profile.id}`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -542,26 +791,26 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
           </div>
 
           <div className="protocol-controls">
-            <button className="icon-button" type="button" onClick={() => goToStep(stepIndex - 1)} disabled={stepIndex === 0} aria-label="Étape precedente" title="Étape precedente">
+            <button className="icon-button" type="button" onClick={() => goToStep(stepIndex - 1)} disabled={stepIndex === 0} aria-label="Etape precedente" title="Etape precedente">
               <ChevronLeft size={19} />
             </button>
             <button className="play-button" type="button" onClick={() => setIsPlaying((playing) => !playing)}>
               {isPlaying ? <Pause size={18} /> : <Play size={18} />}
               {isPlaying ? "Pause" : "Animer"}
             </button>
-            <div className="step-dots" aria-label="Étapes du protocole">
+            <div className="step-dots" aria-label="Etapes du protocole">
               {steps.map((item, index) => (
                 <button
                   key={item.title}
                   type="button"
                   className={`${index === stepIndex ? "active" : ""} ${index <= maxSeen ? "seen" : ""}`}
                   onClick={() => goToStep(index)}
-                  aria-label={`Étape ${index + 1}: ${item.title}`}
+                  aria-label={`Etape ${index + 1}: ${item.title}`}
                   aria-current={index === stepIndex ? "step" : undefined}
                 />
               ))}
             </div>
-            <button className="icon-button" type="button" onClick={() => goToStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1} aria-label="Étape suivante" title="Étape suivante">
+            <button className="icon-button" type="button" onClick={() => goToStep(stepIndex + 1)} disabled={stepIndex === steps.length - 1} aria-label="Etape suivante" title="Etape suivante">
               <ChevronRight size={19} />
             </button>
           </div>
@@ -569,16 +818,16 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
 
         <aside className="panel security-lens">
           <span className="section-label">CARTE MENTALE</span>
-          <h3>Identité, confiance, clés et exposition</h3>
+          <h3>Les 4 questions a retenir</h3>
           <dl>
             <div><dt>Qui suis-je ?</dt><dd>{lens.identity}</dd></div>
-            <div><dt>Le réseau est-il legitime ?</dt><dd>{lens.networkProof}</dd></div>
-            <div><dt>Quelles clés protegent quoi ?</dt><dd>{lens.sessionKeys}</dd></div>
+            <div><dt>Le reseau est-il legitime ?</dt><dd>{lens.networkProof}</dd></div>
+            <div><dt>Quelles cles protegent quoi ?</dt><dd>{lens.sessionKeys}</dd></div>
             <div><dt>Ou l'attaque se deplace-t-elle ?</dt><dd>{lens.newRisk}</dd></div>
           </dl>
           <div className="generation-takeaway">
             <ShieldCheck size={20} />
-            <p><strong>Regle du cours</strong> Chaque génération corrige une faiblesse et ouvre une nouvelle surface d'attaque.</p>
+            <p><strong>Regle du cours</strong> Chaque generation corrige une faiblesse et ouvre une nouvelle surface d'attaque.</p>
           </div>
         </aside>
       </div>
@@ -586,7 +835,7 @@ function LearningLab({ profile }: { profile: GenerationSecurityProfile }) {
       <article className="panel incident-lab">
         <div className="incident-console">
           <div className="console-heading">
-            <span><CircleAlert size={18} /> SCÉNARIO PÉDAGOGIQUE</span>
+            <span><CircleAlert size={18} /> SCENARIO PEDAGOGIQUE</span>
             <i className="live-dot" />
           </div>
           <h3>{challenge.title}</h3>
@@ -663,11 +912,11 @@ function ArchitectureDiagram({
         </div>
         <div className="diagram-legend" aria-label="Legende des liaisons">
           <span className="wireless">Radio</span>
-          <span className="core">Cœur</span>
+          <span className="core">Coeur</span>
           <span className="trust">Confiance</span>
         </div>
       </div>
-      <p className="diagram-hint">Selectionnez un équipement ou une liaison pour explorer le parcours.</p>
+      <p className="diagram-hint">Selectionnez un equipement ou une liaison pour explorer le parcours.</p>
       <div className="diagram-viewport">
         <svg
           className="network-diagram"
@@ -675,7 +924,7 @@ function ArchitectureDiagram({
           width={width}
           height={height}
           role="group"
-          aria-label={`Architecture réseau ${profile.name}`}
+          aria-label={`Architecture reseau ${profile.name}`}
         >
           <defs>
             <marker id={`arrow-${profile.id}`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -797,7 +1046,7 @@ function ArchitectureDiagram({
             </div>
           </>
         ) : (
-          <p>Selectionnez un element du schéma pour afficher son role ou le protocole utilise.</p>
+          <p>Selectionnez un element du schema pour afficher son role ou le protocole utilise.</p>
         )}
       </div>
     </article>

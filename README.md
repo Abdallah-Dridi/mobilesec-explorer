@@ -26,7 +26,7 @@ Le dossier `dist/` contient le site statique. La base relative permet de le serv
 
 ## Fonctionnalités
 
-- Le comparateur s’ouvre sur les quatre générations. Les filtres restent actifs pendant la consultation des autres rubriques.
+- Choix de la génération et frise illustrée de l'évolution des téléphones.
 - Séquences d'authentification expliquées pas à pas, avec animation, pause et remise à zéro.
 - Scénarios pédagogiques avec réponse correcte ou incorrecte et explication.
 - Schémas d'architecture avec composants et liaisons sélectionnables.
@@ -48,4 +48,3 @@ src/App.css          Styles et adaptation aux petits écrans
 ```
 
 React 19, TypeScript, Vite et Lucide React; données locales, pas de télémétrie. Les dépendances sont figées dans `package-lock.json` et la CI vérifie l'installation et la compilation à chaque push/PR.
-
