@@ -2780,3 +2780,36 @@ a { color: #146057; text-underline-offset: 3px; }
 @media (max-width: 600px) { .comparison-section, .references-section { padding: 16px; } .comparison-controls { align-items: stretch; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .comparison-section, .references-section { scroll-margin-top: 110px; }
+
+/* Page de lecture et matrice comparative */
+:root { background: #f8f7f2; color: #182e36; }
+.app-shell { max-width: 1340px; padding: 0 clamp(16px, 4vw, 64px) 64px; }
+.masthead, .chapter-nav, .network-selector { display: flex; align-items: center; flex-wrap: wrap; }
+.masthead { justify-content: space-between; padding: 22px 0; border-bottom: 2px solid #19343c; }
+.wordmark { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.masthead > span { font: .82rem ui-monospace, monospace; }
+.chapter-nav { gap: 0 24px; border-bottom: 1px solid #bdc5bd; }
+.chapter-nav button, .network-selector button { cursor: pointer; background: transparent; color: #31484d; border: 0; padding: 13px 0 10px; border-bottom: 3px solid transparent; }
+.chapter-nav button[aria-pressed=true], .network-selector button[aria-pressed=true] { border-color: #a24423; color: #843618; font-weight: 700; }
+.chapter-title { margin: clamp(30px,5vw,66px) 0 30px; }
+.chapter-title h1 { color: #17353c; font: normal clamp(2.5rem,6vw,5.2rem)/1.04 Georgia,serif; letter-spacing: -.045em; }
+.chapter-title p { margin: 10px 0 0; font: italic 1.35rem Georgia,serif; color: #435e61; }
+.network-selector { gap: 0 20px; margin: 0 0 24px; border: 1px solid #bbc4bd; }
+.network-selector legend, .comparison-controls legend { font-weight: 650; }
+.comparison-section.panel, .references-section.panel { box-shadow: none; border: 0; border-radius: 0; padding: 0; background: transparent; }
+.comparison-controls { justify-content: space-between; padding: 8px 0 14px; border-top: 1px solid #bec6bd; margin-bottom: 0; }
+.comparison-controls fieldset { border: 0; margin: 0; padding: 6px 0; }
+.comparison-controls select { background: #fffefa; border: 1px solid #9aa9a4; color: #183c40; }
+.comparison-scroll table { min-width: max(100%, var(--table-width, 800px)); }
+.comparison-scroll caption { background: #efece3; font: italic 1rem Georgia,serif; }
+.comparison-scroll thead th { background: #193a41; color: #fff; font-weight: 500; }
+.gen-name { display: block; font: 2.4rem Georgia,serif; }
+.comparison-scroll td { background: #fffefa; }
+.comparison-scroll th[scope=row] { background: #edece3; position: sticky; left: 0; }
+.comparison-scroll th,.comparison-scroll td { border-color: #c9cfc7; }
+@media(max-width:600px) {
+  .chapter-nav { gap: 0 15px; }
+  .chapter-nav button { font-size: .88rem; }
+  .comparison-scroll th:first-child { width: 102px; }
+  .comparison-scroll th,.comparison-scroll td { padding: 10px; }
+}
