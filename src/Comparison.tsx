@@ -52,7 +52,7 @@ export function Comparison() {
 export function References({ referenceIds }: { referenceIds: string[] }) {
   return <section className="references-section panel" id="references" aria-labelledby="references-heading">
     <h2 id="references-heading">References bibliographiques</h2>
-    <p>Sources techniques consultees le 29 novembre 2026. Les references marquees « Generation active » correspondent a la fiche selectionnee.</p>
+    <p>Les references marquees « Generation active » correspondent a la fiche selectionnee.</p>
     <ul>{bibliography.map(ref => <li key={ref.id}><a href={ref.url} target="_blank" rel="noreferrer">{ref.title}</a>{referenceIds.includes(ref.id) && <strong className="source-tag"> Generation active</strong>}<p>{ref.sections}</p></li>)}</ul>
     <p>Limites : schemas fonctionnels simplifies, sans toutes les interfaces ni toutes les fonctions du coeur. Les scenarios illustrent des risques; ils ne sont pas des tests executes sur une infrastructure telecom. La confidentialite radio ne constitue pas un chiffrement de bout en bout.</p>
   </section>;
