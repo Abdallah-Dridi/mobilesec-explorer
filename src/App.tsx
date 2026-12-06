@@ -909,7 +909,7 @@ function ArchitectureDiagram({
   const active = profile.diagramNodes.find((node) => node.id === activeNode);
   const [activeLinkKey, setActiveLinkKey] = useState<string | null>(null);
   const activeLink = profile.diagramLinks.find(
-    (link) => `${link.source}-${link.target}-${link.label}` === activeLinkKey
+    (link) => `${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}` === activeLinkKey
   );
   const { nodes, width, height } = useMemo(() => buildDiagramLayout(profile), [profile]);
   const nodePositions = new Map(nodes.map((node) => [node.id, node]));
@@ -959,7 +959,7 @@ function ArchitectureDiagram({
             const target = nodePositions.get(link.target);
             if (!source || !target) return null;
 
-            const key = `${link.source}-${link.target}-${link.label}`;
+            const key = `${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}`;
             const isSelected = key === activeLinkKey;
             const isRelated = !activeLinkKey && Boolean(activeNode) && (link.source === activeNode || link.target === activeNode);
             const startX = source.x + 70;
@@ -987,7 +987,7 @@ function ArchitectureDiagram({
                     className="link-label"
                     onClick={() => selectLink(key)}
                     aria-pressed={isSelected}
-                    title={`${link.source} vers ${link.target}: ${link.label}`}
+                    title={`${link.source} ${t("vers", "to")} ${link.target}: ${link.label}`}
                   >
                     {link.label}
                   </button>
@@ -1021,8 +1021,8 @@ function ArchitectureDiagram({
                 <button
                   type="button"
                   className="mobile-route-link"
-                  key={`${link.source}-${link.target}-${link.label}`}
-                  onClick={() => selectLink(`${link.source}-${link.target}-${link.label}`)}
+                  key={`${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}`}
+                  onClick={() => selectLink(`${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}`)}
                 >
                   <span />
                   <code>{link.source} / {link.label}</code>
@@ -1045,7 +1045,7 @@ function ArchitectureDiagram({
         {activeLink ? (
           <>
             <span className="detail-kicker">{t("Liaison", "Link")}</span>
-            <strong>{activeLink.source} vers {activeLink.target}</strong>
+            <strong>{activeLink.source} {t("vers", "to")} {activeLink.target}</strong>
             <p>{activeLink.label}</p>
           </>
         ) : active ? (
@@ -1059,8 +1059,8 @@ function ArchitectureDiagram({
                 .map((link) => (
                   <button
                     type="button"
-                    key={`${link.source}-${link.target}-${link.label}`}
-                    onClick={() => selectLink(`${link.source}-${link.target}-${link.label}`)}
+                    key={`${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}`}
+                    onClick={() => selectLink(`${link.source}-${link.target}-${profile.diagramLinks.indexOf(link)}`)}
                   >
                     {link.source} - {link.target}: {link.label}
                   </button>
