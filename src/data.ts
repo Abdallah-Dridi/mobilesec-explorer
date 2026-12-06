@@ -15,7 +15,7 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
     vulnerabilities: [
       t("Pas d'authentification du reseau par le mobile.", "The handset cannot authenticate the network."),
       t("Pas d'integrite forte sur la signalisation et la voix.", "No strong radio signaling integrity."),
-      t("Algorithmes A5/1, A5/2 et COMP128v1 historiquement faibles.", "Legacy A5/1, A5/2 and COMP128 weaknesses."),
+      t("Algorithmes A5/1, A5/2 et COMP128v1 historiquement faibles.", "Legacy A5/1, A5/2 and COMP128v1 weaknesses."),
       t("IMSI parfois expose lors de l'attachement initial.", "Initial exchanges may expose IMSI.")
     ],
     attacks: [
@@ -58,7 +58,7 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
     encryption:
       t("Cles CK et IK de 128 bits. Algorithmes UEA/UIA, notamment KASUMI et SNOW 3G; fonctions f8 pour confidentialite et f9 pour integrite.", "128-bit CK and IK. UEA/UIA use algorithms including KASUMI and SNOW 3G. Functions f8 and f9 provide confidentiality and integrity respectively."),
     vulnerabilities: [
-      t("Manipulation possible de donnees si les interfaces internes sont mal protegees.", "Unprotected signaling may be manipulated."),
+      t("Manipulation possible de donnees si les interfaces internes sont mal protegees.", "Weakly protected internal interfaces can allow data manipulation."),
       t("Ecoute de trafic si la confidentialite est desactivee par configuration reseau.", "Weak configurations can expose traffic."),
       t("Dependance aux protections SS7 pour l'interconnexion historique.", "Reliance on legacy core network safeguards."),
       t("Risques sur terminaux ou USIM compromis.", "Compromised devices or subscriber modules.")
@@ -97,7 +97,7 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
     name: "4G - LTE/EPC",
     period: t("Annees 2010", "2010s"),
     architecture:
-      t("UE, eNodeB, MME, HSS/AuC, SGW, PGW et PCRF. Architecture tout IP avec separation du plan de controle et du plan usager.", "UE and eNodeB connect to the EPC. MME and HSS/AuC handle mobility and authentication. SGW/PGW carry user traffic."),
+      t("UE, eNodeB, MME, HSS/AuC, SGW, PGW et PCRF. Architecture tout IP avec separation du plan de controle et du plan usager.", "UE and eNodeB connect to the EPC. MME and HSS/AuC handle mobility and authentication. SGW/PGW carry user traffic and PCRF sets policy. The all-IP core separates control and user traffic."),
     authentication:
       t("EPS-AKA, proche de l'AKA 3G, avec KASME puis derivation de cles NAS, RRC et user plane.", "EPS-AKA extends 3G AKA with KASME and separate keys for NAS, RRC and user traffic."),
     encryption:
@@ -106,12 +106,12 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
       t("Messages initiaux avant activation de securite non proteges.", "Initial messages precede security activation."),
       t("LTE initial : plan usager sans integrite; extensions ulterieures selon capacites et politique reseau.", "Early LTE lacked user plane integrity. Extensions depend on support and policy."),
       t("Surface IP plus large dans EPC et interfaces S1.", "A larger IP attack surface in the core."),
-      t("Risques Diameter, GTP et mauvaise isolation eNodeB/coeur.", "Diameter, GTP and roaming risks.")
+      t("Risques Diameter, GTP et mauvaise isolation eNodeB/coeur.", "Diameter and GTP risks and poor isolation between eNodeB and the core.")
     ],
     attacks: [
       t("IMSI catcher LTE sur messages d'identite initiaux.", "IMSI collection during initial LTE exchanges."),
-      t("Abus Diameter pour localisation ou interception.", "Diameter abuse for tracking."),
-      t("aLTEr : manipulation de donnees LTE sans integrite; attaques GTP/DDoS contre le coeur.", "aLTEr modifies encrypted LTE traffic without integrity protection."),
+      t("Abus Diameter pour localisation ou interception.", "Diameter abuse for tracking or interception."),
+      t("aLTEr : manipulation de donnees LTE sans integrite; attaques GTP/DDoS contre le coeur.", "aLTEr modifies encrypted LTE traffic without integrity protection. GTP and DDoS attacks can target the core."),
       t("Compromission d'eNodeB distant ou tiers.", "Compromise of remote eNodeBs.")
     ],
     countermeasures: [
@@ -142,7 +142,7 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
     name: "5G - NR/5GC",
     period: t("Annees 2020", "2020s"),
     architecture:
-      t("UE, gNB et coeur 5G SBA: AMF/SEAF, AUSF, UDM/ARPF/SIDF, SMF, UPF, PCF, NRF, NEF et SEPP pour l'interconnexion.", "UE and gNB connect to the 5G service-based core. AMF/SEAF, AUSF and UDM handle access and authentication. SMF manages sessions and UPF forwards user traffic."),
+      t("UE, gNB et coeur 5G SBA: AMF/SEAF, AUSF, UDM/ARPF/SIDF, SMF, UPF, PCF, NRF, NEF et SEPP pour l'interconnexion.", "UE and gNB connect to the 5G service-based core. AMF/SEAF, AUSF and UDM handle access and authentication. SMF manages sessions and UPF forwards user traffic. Other functions include ARPF, SIDF, PCF, NRF, NEF and SEPP for interconnection."),
     authentication:
       t("5G-AKA ou EAP-AKA'. En 5G SA, le SUPI peut etre dissimule en SUCI par ECIES non nul (le schema nul ne protege pas l’identite); AUSF/UDM controlent l’authentification; AUSF fournit KSEAF au SEAF et l’AMF derive KAMF.", "5G-AKA or EAP-AKA′. In standalone 5G, non-null ECIES conceals the subscriber identity in SUCI. The null scheme provides no concealment. AUSF/UDM oversee authentication. AUSF supplies KSEAF to SEAF and AMF derives KAMF."),
     encryption:
@@ -150,12 +150,12 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
     vulnerabilities: [
       t("Complexite SBA, API et fonctions virtualisees.", "Complex service APIs and cloud functions."),
       t("Risques de mauvaise configuration des slices ou fonctions exposees.", "Misconfigured credentials, permissions or slice isolation."),
-      t("Attaques possibles sur roaming/interconnexion sans SEPP robuste.", "Radio interference and denial of service."),
+      t("Attaques possibles sur roaming/interconnexion sans SEPP robuste.", "Roaming and interconnection attacks where SEPP protection is weak."),
       t("Compatibilite NSA/4G pouvant conserver des faiblesses LTE.", "NSA deployments can inherit LTE dependencies.")
     ],
     attacks: [
-      t("Fausses stations : collecte de metadonnees, leurres et deni de service restent possibles.", "Rogue cells can collect exposed identifiers."),
-      t("Abus d'API SBA ou mauvaise exposition NEF/NRF.", "Service API abuse or unauthorized calls."),
+      t("Fausses stations : collecte de metadonnees, leurres et deni de service restent possibles.", "Rogue cells can collect metadata, lure devices and cause denial of service."),
+      t("Abus d'API SBA ou mauvaise exposition NEF/NRF.", "Service API abuse or misconfigured NEF/NRF exposure."),
       t("Attaques sur slicing, orchestration cloud ou UPF.", "Attacks on slices, orchestration or cloud infrastructure."),
       t("Risque d'identite si SUCI n'est pas correctement configure.", "Identity exposure under the null SUCI scheme.")
     ],
@@ -163,7 +163,7 @@ export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] 
       t("SUCI avec ECIES non nul cote UE; SIDF retrouve le SUPI dans le reseau d'origine.", "Use non-null ECIES for SUCI."),
       t("SEPP pour securiser l'interconnexion entre reseaux.", "Secure interconnection with SEPP."),
       t("Zero-trust interne, TLS, OAuth/API security sur SBA.", "Verify internal service identities and permissions using TLS and OAuth."),
-      t("Supervision, detection de fausses stations et durcissement cloud.", "Monitor anomalies and isolate slices.")
+      t("Supervision, detection de fausses stations et durcissement cloud.", "Monitor for rogue cells and harden cloud infrastructure.")
     ],
     diagramNodes: [
       { id: "UE", label: "UE + USIM", role: t("Terminal 5G", "5G device"), zone: "terminal" },
