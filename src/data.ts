@@ -1,86 +1,87 @@
+import { bilingual } from "./language";
 import type { AttackScenario, GenerationSecurityProfile } from "./types";
 
-export const generations: GenerationSecurityProfile[] = [
+export const generationsByLanguage = bilingual((t): GenerationSecurityProfile[] => ([
   {
     id: "2g",
     name: "2G - GSM/GPRS",
-    period: "Annees 1990",
+    period: t("Annees 1990", "1990s"),
     architecture:
-      "Schema du domaine voix GSM : MS/SIM, BTS, BSC, MSC/VLR et HLR/AuC; EIR non represente. Le chiffrement voix se limite surtout au lien radio MS-BTS; GPRS ajoute SGSN/GGSN pour le trafic paquet.",
+      t("Schema du domaine voix GSM : MS/SIM, BTS, BSC, MSC/VLR et HLR/AuC; EIR non represente. Le chiffrement voix se limite surtout au lien radio MS-BTS; GPRS ajoute SGSN/GGSN pour le trafic paquet.", "GSM voice uses MS/SIM, BTS, BSC, MSC/VLR and HLR/AuC. The diagram omits EIR. Voice encryption covers the MS–BTS radio link. GPRS adds SGSN/GGSN for packet traffic."),
     authentication:
-      "Authentification unilaterale par defi/reponse: l'AuC genere RAND, calcule SRES et Kc avec Ki; le mobile renvoie SRES via VLR/MSC.",
+      t("Authentification unilaterale par defi/reponse: l'AuC genere RAND, calcule SRES et Kc avec Ki; le mobile renvoie SRES via VLR/MSC.", "One-way challenge and response. The AuC generates RAND and uses Ki to calculate SRES and Kc. The handset returns SRES to the MSC/VLR."),
     encryption:
-      "A3/A8 sont des fonctions d’authentification/derivation, pas des chiffrements; famille A5 pour la confidentialite GSM. Kc GSM classique fait 64 bits (certaines implementations historiques reduisent son entropie); GPRS utilise des variantes GEA.",
+      t("A3/A8 sont des fonctions d’authentification/derivation, pas des chiffrements; famille A5 pour la confidentialite GSM. Kc GSM classique fait 64 bits (certaines implementations historiques reduisent son entropie); GPRS utilise des variantes GEA.", "A3 authenticates and A8 derives keys. A5 encrypts GSM traffic. Classic Kc is 64 bits, with reduced entropy in some older implementations. GPRS uses GEA."),
     vulnerabilities: [
-      "Pas d'authentification du reseau par le mobile.",
-      "Pas d'integrite forte sur la signalisation et la voix.",
-      "Algorithmes A5/1, A5/2 et COMP128v1 historiquement faibles.",
-      "IMSI parfois expose lors de l'attachement initial."
+      t("Pas d'authentification du reseau par le mobile.", "The handset cannot authenticate the network."),
+      t("Pas d'integrite forte sur la signalisation et la voix.", "No strong radio signaling integrity."),
+      t("Algorithmes A5/1, A5/2 et COMP128v1 historiquement faibles.", "Legacy A5/1, A5/2 and COMP128 weaknesses."),
+      t("IMSI parfois expose lors de l'attachement initial.", "Initial exchanges may expose IMSI.")
     ],
     attacks: [
-      "IMSI catcher et station de base rogue.",
-      "Rejeu de signalisation non protegee; RAND frais indispensable pour l’authentification.",
-      "Clonage SIM si Ki est compromise.",
-      "Ecoute ou degradation vers un chiffrement faible."
+      t("IMSI catcher et station de base rogue.", "IMSI catchers and rogue base stations."),
+      t("Rejeu de signalisation non protegee; RAND frais indispensable pour l’authentification.", "Replay of unprotected signaling."),
+      t("Clonage SIM si Ki est compromise.", "SIM cloning if Ki is compromised."),
+      t("Ecoute ou degradation vers un chiffrement faible.", "Eavesdropping or downgrade to weak or null encryption.")
     ],
     countermeasures: [
-      "Utiliser TMSI et le renouveler regulierement.",
-      "Desactiver A5/0 et A5/2; privilegier A5/3 ou migrations 3G/4G/5G.",
-      "Surveiller les stations suspectes et anomalies radio.",
-      "Limiter les tentatives challenge/reponse contre la SIM."
+      t("Utiliser TMSI et le renouveler regulierement.", "Use and regularly refresh TMSI."),
+      t("Desactiver A5/0 et A5/2; privilegier A5/3 ou migrations 3G/4G/5G.", "Disable A5/0 and A5/2. Use stronger supported algorithms."),
+      t("Surveiller les stations suspectes et anomalies radio.", "Monitor for rogue cells."),
+      t("Limiter les tentatives challenge/reponse contre la SIM.", "Limit repeated challenges and protect SIM and AuC secrets.")
     ],
     diagramNodes: [
-      { id: "MS", label: "MS + SIM", role: "Terminal abonne", zone: "terminal" },
-      { id: "BTS", label: "BTS", role: "Station radio 2G", zone: "radio" },
-      { id: "BSC", label: "BSC", role: "Controleur radio", zone: "radio" },
-      { id: "MSC", label: "MSC/VLR", role: "Commutation et mobilite", zone: "core" },
-      { id: "HLR", label: "HLR/AuC", role: "Abonnes et authentification", zone: "core" },
-      { id: "PSTN", label: "PSTN", role: "Reseau telephonique externe", zone: "external" }
+      { id: "MS", label: "MS + SIM", role: t("Terminal abonne", "Subscriber device"), zone: "terminal" },
+      { id: "BTS", label: "BTS", role: t("Station radio 2G", "2G base station"), zone: "radio" },
+      { id: "BSC", label: "BSC", role: t("Controleur radio", "Radio controller"), zone: "radio" },
+      { id: "MSC", label: "MSC/VLR", role: t("Commutation et mobilite", "Switching and mobility"), zone: "core" },
+      { id: "HLR", label: "HLR/AuC", role: t("Abonnes et authentification", "Subscriber data and authentication"), zone: "core" },
+      { id: "PSTN", label: "PSTN", role: t("Reseau telephonique externe", "External telephone network"), zone: "external" }
     ],
     diagramLinks: [
-      { source: "MS", target: "BTS", label: "Um chiffre par A5" },
+      { source: "MS", target: "BTS", label: t("Um chiffre par A5", "A5-encrypted Um") },
       { source: "BTS", target: "BSC", label: "Abis" },
       { source: "BSC", target: "MSC", label: "A" },
       { source: "MSC", target: "HLR", label: "RAND/SRES/Kc" },
-      { source: "MSC", target: "PSTN", label: "Voix/SMS" }
+      { source: "MSC", target: "PSTN", label: t("Voix/SMS", "Voice/SMS") }
     ],
     references: ["gsm"]
   },
   {
     id: "3g",
     name: "3G - UMTS",
-    period: "Annees 2000",
+    period: t("Annees 2000", "2000s"),
     architecture:
-      "UE/USIM, NodeB, RNC, MSC/VLR ou SGSN, HLR/AuC; chemin paquet via GGSN omis du schema simplifie. Le RNC devient le point important pour chiffrement et integrite radio.",
+      t("UE/USIM, NodeB, RNC, MSC/VLR ou SGSN, HLR/AuC; chemin paquet via GGSN omis du schema simplifie. Le RNC devient le point important pour chiffrement et integrite radio.", "UE/USIM, NodeB, RNC, MSC/VLR or SGSN and HLR/AuC. The diagram omits the packet path through GGSN. Radio encryption and integrity terminate at the RNC."),
     authentication:
-      "AKA avec authentification mutuelle: RAND et AUTN permettent au mobile de verifier le reseau; RES est compare a XRES cote VLR/SGSN.",
+      t("AKA avec authentification mutuelle: RAND et AUTN permettent au mobile de verifier le reseau; RES est compare a XRES cote VLR/SGSN.", "Mutual AKA. The handset verifies the challenge using RAND and AUTN. The VLR/SGSN compares RES with XRES."),
     encryption:
-      "Cles CK et IK de 128 bits. Algorithmes UEA/UIA, notamment KASUMI et SNOW 3G; fonctions f8 pour confidentialite et f9 pour integrite.",
+      t("Cles CK et IK de 128 bits. Algorithmes UEA/UIA, notamment KASUMI et SNOW 3G; fonctions f8 pour confidentialite et f9 pour integrite.", "128-bit CK and IK. UEA/UIA use algorithms including KASUMI and SNOW 3G. Functions f8 and f9 provide confidentiality and integrity respectively."),
     vulnerabilities: [
-      "Manipulation possible de donnees si les interfaces internes sont mal protegees.",
-      "Ecoute de trafic si la confidentialite est desactivee par configuration reseau.",
-      "Dependance aux protections SS7 pour l'interconnexion historique.",
-      "Risques sur terminaux ou USIM compromis."
+      t("Manipulation possible de donnees si les interfaces internes sont mal protegees.", "Unprotected signaling may be manipulated."),
+      t("Ecoute de trafic si la confidentialite est desactivee par configuration reseau.", "Weak configurations can expose traffic."),
+      t("Dependance aux protections SS7 pour l'interconnexion historique.", "Reliance on legacy core network safeguards."),
+      t("Risques sur terminaux ou USIM compromis.", "Compromised devices or subscriber modules.")
     ],
     attacks: [
-      "Fausse station et downgrade vers GSM si le terminal accepte la 2G.",
-      "Exploitation de signalisation SS7.",
-      "Acces frauduleux aux donnees de coeur ou de terminaux.",
-      "Rejeu de defis AKA : rejet par SQN; differences de reponses pouvant affecter la confidentialite."
+      t("Fausse station et downgrade vers GSM si le terminal accepte la 2G.", "Rogue stations and fallback to 2G."),
+      t("Exploitation de signalisation SS7.", "SS7 signaling abuse."),
+      t("Acces frauduleux aux donnees de coeur ou de terminaux.", "Unauthorized access to subscriber data."),
+      t("Rejeu de defis AKA : rejet par SQN; differences de reponses pouvant affecter la confidentialite.", "Replayed AKA challenges fail freshness checks. Failure responses may leak information.")
     ],
     countermeasures: [
-      "Exiger l'authentification mutuelle AKA.",
-      "Activer l'integrite RRC et le chiffrement radio.",
-      "Filtrer et superviser la signalisation inter-operateur.",
-      "Durcir HLR/AuC, VLR/SGSN et acces administrateur."
+      t("Exiger l'authentification mutuelle AKA.", "Require mutual AKA and verify SQN."),
+      t("Activer l'integrite RRC et le chiffrement radio.", "Enable RRC integrity and radio encryption."),
+      t("Filtrer et superviser la signalisation inter-operateur.", "Filter and monitor SS7 signaling."),
+      t("Durcir HLR/AuC, VLR/SGSN et acces administrateur.", "Harden HLR/AuC, VLR/SGSN and their interfaces.")
     ],
     diagramNodes: [
-      { id: "UE", label: "UE + USIM", role: "Terminal 3G", zone: "terminal" },
-      { id: "NodeB", label: "NodeB", role: "Acces radio", zone: "radio" },
-      { id: "RNC", label: "RNC", role: "Controle radio et securite", zone: "radio" },
-      { id: "VLR", label: "VLR/SGSN", role: "Authentificateur visite", zone: "core" },
-      { id: "HLR", label: "HLR/AuC", role: "Vecteurs AKA", zone: "core" },
-      { id: "EXT", label: "Internet/PSTN", role: "Services externes", zone: "external" }
+      { id: "UE", label: "UE + USIM", role: t("Terminal 3G", "3G device"), zone: "terminal" },
+      { id: "NodeB", label: "NodeB", role: t("Acces radio", "Radio access"), zone: "radio" },
+      { id: "RNC", label: "RNC", role: t("Controle radio et securite", "Radio control and security"), zone: "radio" },
+      { id: "VLR", label: "VLR/SGSN", role: t("Authentificateur visite", "Visited network authenticator"), zone: "core" },
+      { id: "HLR", label: "HLR/AuC", role: t("Vecteurs AKA", "AKA vectors"), zone: "core" },
+      { id: "EXT", label: "Internet/PSTN", role: t("Services externes", "External services"), zone: "external" }
     ],
     diagramLinks: [
       { source: "UE", target: "NodeB", label: "Uu" },
@@ -94,41 +95,41 @@ export const generations: GenerationSecurityProfile[] = [
   {
     id: "4g",
     name: "4G - LTE/EPC",
-    period: "Annees 2010",
+    period: t("Annees 2010", "2010s"),
     architecture:
-      "UE, eNodeB, MME, HSS/AuC, SGW, PGW et PCRF. Architecture tout IP avec separation du plan de controle et du plan usager.",
+      t("UE, eNodeB, MME, HSS/AuC, SGW, PGW et PCRF. Architecture tout IP avec separation du plan de controle et du plan usager.", "UE and eNodeB connect to the EPC. MME and HSS/AuC handle mobility and authentication. SGW/PGW carry user traffic."),
     authentication:
-      "EPS-AKA, proche de l'AKA 3G, avec KASME puis derivation de cles NAS, RRC et user plane.",
+      t("EPS-AKA, proche de l'AKA 3G, avec KASME puis derivation de cles NAS, RRC et user plane.", "EPS-AKA extends 3G AKA with KASME and separate keys for NAS, RRC and user traffic."),
     encryption:
-      "Algorithmes 128-EEA1/EIA1 (SNOW 3G), 128-EEA2/EIA2 (AES) et 128-EEA3/EIA3 (ZUC). Chiffrement et integrite geres par NAS et AS.",
+      t("Algorithmes 128-EEA1/EIA1 (SNOW 3G), 128-EEA2/EIA2 (AES) et 128-EEA3/EIA3 (ZUC). Chiffrement et integrite geres par NAS et AS.", "128-EEA1/EIA1 (SNOW 3G), 128-EEA2/EIA2 (AES) and 128-EEA3/EIA3 (ZUC). NAS and AS manage encryption and integrity."),
     vulnerabilities: [
-      "Messages initiaux avant activation de securite non proteges.",
-      "LTE initial : plan usager sans integrite; extensions ulterieures selon capacites et politique reseau.",
-      "Surface IP plus large dans EPC et interfaces S1.",
-      "Risques Diameter, GTP et mauvaise isolation eNodeB/coeur."
+      t("Messages initiaux avant activation de securite non proteges.", "Initial messages precede security activation."),
+      t("LTE initial : plan usager sans integrite; extensions ulterieures selon capacites et politique reseau.", "Early LTE lacked user plane integrity. Extensions depend on support and policy."),
+      t("Surface IP plus large dans EPC et interfaces S1.", "A larger IP attack surface in the core."),
+      t("Risques Diameter, GTP et mauvaise isolation eNodeB/coeur.", "Diameter, GTP and roaming risks.")
     ],
     attacks: [
-      "IMSI catcher LTE sur messages d'identite initiaux.",
-      "Abus Diameter pour localisation ou interception.",
-      "aLTEr : manipulation de donnees LTE sans integrite; attaques GTP/DDoS contre le coeur.",
-      "Compromission d'eNodeB distant ou tiers."
+      t("IMSI catcher LTE sur messages d'identite initiaux.", "IMSI collection during initial LTE exchanges."),
+      t("Abus Diameter pour localisation ou interception.", "Diameter abuse for tracking."),
+      t("aLTEr : manipulation de donnees LTE sans integrite; attaques GTP/DDoS contre le coeur.", "aLTEr modifies encrypted LTE traffic without integrity protection."),
+      t("Compromission d'eNodeB distant ou tiers.", "Compromise of remote eNodeBs.")
     ],
     countermeasures: [
-      "GUTI pour limiter l'exposition de l'identite.",
-      "NAS/RRC integrity et chiffrement EEA/EIA.",
-      "SecGW avec IPsec/IKEv2 entre eNodeB et EPC.",
-      "Pare-feu Diameter/GTP, sondes et SOC operateur."
+      t("GUTI pour limiter l'exposition de l'identite.", "Use GUTI to reduce IMSI exposure."),
+      t("NAS/RRC integrity et chiffrement EEA/EIA.", "Enable NAS/RRC integrity and encryption."),
+      t("SecGW avec IPsec/IKEv2 entre eNodeB et EPC.", "Protect backhaul with SecGW and IPsec/IKEv2."),
+      t("Pare-feu Diameter/GTP, sondes et SOC operateur.", "Deploy Diameter/GTP firewalls, segmentation and monitoring.")
     ],
     diagramNodes: [
-      { id: "UE", label: "UE + USIM", role: "Terminal LTE", zone: "terminal" },
+      { id: "UE", label: "UE + USIM", role: t("Terminal LTE", "LTE device"), zone: "terminal" },
       { id: "eNB", label: "eNodeB", role: "Radio + PDCP", zone: "radio" },
-      { id: "MME", label: "MME", role: "Mobilite et NAS", zone: "core" },
+      { id: "MME", label: "MME", role: t("Mobilite et NAS", "Mobility and NAS"), zone: "core" },
       { id: "HSS", label: "HSS/AuC", role: "EPS-AKA", zone: "core" },
-      { id: "SGW", label: "SGW/PGW", role: "Plan usager IP", zone: "core" },
+      { id: "SGW", label: "SGW/PGW", role: t("Plan usager IP", "IP user plane"), zone: "core" },
       { id: "NET", label: "Internet", role: "Data network", zone: "external" }
     ],
     diagramLinks: [
-      { source: "UE", target: "eNB", label: "RRC/UP chiffre" },
+      { source: "UE", target: "eNB", label: t("RRC/UP chiffre", "Encrypted RRC/UP") },
       { source: "eNB", target: "MME", label: "S1-MME" },
       { source: "MME", target: "HSS", label: "Diameter AKA" },
       { source: "eNB", target: "SGW", label: "S1-U GTP-U" },
@@ -139,39 +140,39 @@ export const generations: GenerationSecurityProfile[] = [
   {
     id: "5g",
     name: "5G - NR/5GC",
-    period: "Annees 2020",
+    period: t("Annees 2020", "2020s"),
     architecture:
-      "UE, gNB et coeur 5G SBA: AMF/SEAF, AUSF, UDM/ARPF/SIDF, SMF, UPF, PCF, NRF, NEF et SEPP pour l'interconnexion.",
+      t("UE, gNB et coeur 5G SBA: AMF/SEAF, AUSF, UDM/ARPF/SIDF, SMF, UPF, PCF, NRF, NEF et SEPP pour l'interconnexion.", "UE and gNB connect to the 5G service-based core. AMF/SEAF, AUSF and UDM handle access and authentication. SMF manages sessions and UPF forwards user traffic."),
     authentication:
-      "5G-AKA ou EAP-AKA'. En 5G SA, le SUPI peut etre dissimule en SUCI par ECIES non nul (le schema nul ne protege pas l’identite); AUSF/UDM controlent l’authentification; AUSF fournit KSEAF au SEAF et l’AMF derive KAMF.",
+      t("5G-AKA ou EAP-AKA'. En 5G SA, le SUPI peut etre dissimule en SUCI par ECIES non nul (le schema nul ne protege pas l’identite); AUSF/UDM controlent l’authentification; AUSF fournit KSEAF au SEAF et l’AMF derive KAMF.", "5G-AKA or EAP-AKA′. In standalone 5G, non-null ECIES conceals the subscriber identity in SUCI. The null scheme provides no concealment. AUSF/UDM oversee authentication. AUSF supplies KSEAF to SEAF and AMF derives KAMF."),
     encryption:
-      "Cles NAS, RRC et user plane derivees depuis KSEAF/KAMF/KgNB. 128-NEA1/NIA1 (SNOW 3G), 128-NEA2/NIA2 (AES), 128-NEA3/NIA3 (ZUC); integrite du plan usager selon capacites et politique.",
+      t("Cles NAS, RRC et user plane derivees depuis KSEAF/KAMF/KgNB. 128-NEA1/NIA1 (SNOW 3G), 128-NEA2/NIA2 (AES), 128-NEA3/NIA3 (ZUC); integrite du plan usager selon capacites et politique.", "NAS, RRC and user plane keys derive from KSEAF/KAMF/KgNB. 128-NEA/NIA variants use SNOW 3G, AES or ZUC. User plane integrity depends on capabilities and policy."),
     vulnerabilities: [
-      "Complexite SBA, API et fonctions virtualisees.",
-      "Risques de mauvaise configuration des slices ou fonctions exposees.",
-      "Attaques possibles sur roaming/interconnexion sans SEPP robuste.",
-      "Compatibilite NSA/4G pouvant conserver des faiblesses LTE."
+      t("Complexite SBA, API et fonctions virtualisees.", "Complex service APIs and cloud functions."),
+      t("Risques de mauvaise configuration des slices ou fonctions exposees.", "Misconfigured credentials, permissions or slice isolation."),
+      t("Attaques possibles sur roaming/interconnexion sans SEPP robuste.", "Radio interference and denial of service."),
+      t("Compatibilite NSA/4G pouvant conserver des faiblesses LTE.", "NSA deployments can inherit LTE dependencies.")
     ],
     attacks: [
-      "Fausses stations : collecte de metadonnees, leurres et deni de service restent possibles.",
-      "Abus d'API SBA ou mauvaise exposition NEF/NRF.",
-      "Attaques sur slicing, orchestration cloud ou UPF.",
-      "Risque d'identite si SUCI n'est pas correctement configure."
+      t("Fausses stations : collecte de metadonnees, leurres et deni de service restent possibles.", "Rogue cells can collect exposed identifiers."),
+      t("Abus d'API SBA ou mauvaise exposition NEF/NRF.", "Service API abuse or unauthorized calls."),
+      t("Attaques sur slicing, orchestration cloud ou UPF.", "Attacks on slices, orchestration or cloud infrastructure."),
+      t("Risque d'identite si SUCI n'est pas correctement configure.", "Identity exposure under the null SUCI scheme.")
     ],
     countermeasures: [
-      "SUCI avec ECIES non nul cote UE; SIDF retrouve le SUPI dans le reseau d'origine.",
-      "SEPP pour securiser l'interconnexion entre reseaux.",
-      "Zero-trust interne, TLS, OAuth/API security sur SBA.",
-      "Supervision, detection de fausses stations et durcissement cloud."
+      t("SUCI avec ECIES non nul cote UE; SIDF retrouve le SUPI dans le reseau d'origine.", "Use non-null ECIES for SUCI."),
+      t("SEPP pour securiser l'interconnexion entre reseaux.", "Secure interconnection with SEPP."),
+      t("Zero-trust interne, TLS, OAuth/API security sur SBA.", "Verify internal service identities and permissions using TLS and OAuth."),
+      t("Supervision, detection de fausses stations et durcissement cloud.", "Monitor anomalies and isolate slices.")
     ],
     diagramNodes: [
-      { id: "UE", label: "UE + USIM", role: "Terminal 5G", zone: "terminal" },
-      { id: "gNB", label: "gNB", role: "Acces NR", zone: "radio" },
-      { id: "AMF", label: "AMF/SEAF", role: "Acces, mobilite, ancrage", zone: "core" },
-      { id: "AUSF", label: "AUSF", role: "Serveur authentification", zone: "core" },
-      { id: "UDM", label: "UDM/ARPF/SIDF", role: "Donnees et SUPI/SUCI", zone: "core" },
-      { id: "UPF", label: "UPF", role: "Plan utilisateur", zone: "core" },
-      { id: "DN", label: "DN", role: "Reseau de donnees", zone: "external" }
+      { id: "UE", label: "UE + USIM", role: t("Terminal 5G", "5G device"), zone: "terminal" },
+      { id: "gNB", label: "gNB", role: t("Acces NR", "NR access"), zone: "radio" },
+      { id: "AMF", label: "AMF/SEAF", role: t("Acces, mobilite, ancrage", "Access, mobility and security anchor"), zone: "core" },
+      { id: "AUSF", label: "AUSF", role: t("Serveur authentification", "Authentication server"), zone: "core" },
+      { id: "UDM", label: "UDM/ARPF/SIDF", role: t("Donnees et SUPI/SUCI", "Subscriber data and SUPI/SUCI"), zone: "core" },
+      { id: "UPF", label: "UPF", role: t("Plan utilisateur", "User plane"), zone: "core" },
+      { id: "DN", label: "DN", role: t("Reseau de donnees", "Data network"), zone: "external" }
     ],
     diagramLinks: [
       { source: "UE", target: "gNB", label: "NR radio" },
@@ -183,68 +184,68 @@ export const generations: GenerationSecurityProfile[] = [
     ],
     references: ["fiveg"]
   }
-];
+]));
 
-export const attackScenarios: AttackScenario[] = [
+export const attackScenariosByLanguage = bilingual((t): AttackScenario[] => ([
   {
-    id: "alter", title: "aLTEr / manipulation LTE",
-    description: "Attaque publiee en laboratoire : une station intermediaire modifie du trafic LTE chiffre sans integrite, notamment pour rediriger des requetes DNS. Conditions radio et materiel specialise requis.",
+    id: "alter", title: t("aLTEr / manipulation LTE", "aLTEr / LTE traffic manipulation"),
+    description: t("Attaque publiee en laboratoire : une station intermediaire modifie du trafic LTE chiffre sans integrite, notamment pour rediriger des requetes DNS. Conditions radio et materiel specialise requis.", "In a published lab experiment, a relay modified encrypted LTE traffic without integrity protection to redirect DNS requests. Specific radio conditions and specialized equipment were required."),
     impactedGenerations: ["4g"],
-    countermeasures: ["TLS applicatif avec verification des certificats", "Integrite du plan usager lorsque supportee et activee", "Supervision des anomalies radio"],
+    countermeasures: [t("TLS applicatif avec verification des certificats", "Application TLS with certificate verification"), t("Integrite du plan usager lorsque supportee et activee", "User plane integrity where supported and enabled"), t("Supervision des anomalies radio", "Monitor traffic anomalies")],
     severity: "Elevee"
   },
   {
     id: "imsi-catcher",
-    title: "IMSI catcher / fausse station",
+    title: t("IMSI catcher / fausse station", "IMSI catcher / rogue station"),
     description:
-      "Station radio frauduleuse qui force ou observe l'identification d'un abonne et peut degrader la securite si le reseau le permet.",
+      t("Station radio frauduleuse qui force ou observe l'identification d'un abonne et peut degrader la securite si le reseau le permet.", "A rogue cell requests subscriber identifiers or attempts a downgrade. Exposure depends on the generation and configuration."),
     impactedGenerations: ["2g", "3g", "4g", "5g"],
-    countermeasures: ["Desactiver la 2G si possible; AKA mutuel en 3G+", "TMSI/GUTI; SUCI non nul en 5G SA", "Detection radio et limitation des identifications", "Desactivation des algorithmes faibles"],
+    countermeasures: [t("Desactiver la 2G si possible; AKA mutuel en 3G+", "Disable 2G where possible"), t("TMSI/GUTI; SUCI non nul en 5G SA", "TMSI/GUTI and non-null SUCI in standalone 5G"), t("Detection radio et limitation des identifications", "Detect rogue cells and restrict fallback"), t("Desactivation des algorithmes faibles", "Disable weak algorithms")],
     severity: "Elevee"
   },
   {
     id: "replay",
-    title: "Replay de signalisation",
+    title: t("Replay de signalisation", "Signaling replay"),
     description:
-      "Repetition d'un message intercepte afin de tromper une procedure d'acces ou de perturber une session.",
+      t("Repetition d'un message intercepte afin de tromper une procedure d'acces ou de perturber une session.", "An attacker repeats an earlier message to exploit missing freshness checks."),
     impactedGenerations: ["2g", "3g"],
-    countermeasures: ["Compteurs", "MAC d'integrite", "RAND non reutilise", "Synchronisation SQN en AKA (3G+)"],
+    countermeasures: [t("Compteurs", "Counters"), t("MAC d'integrite", "Message authentication codes"), t("RAND non reutilise", "Fresh RAND challenges"), t("Synchronisation SQN en AKA (3G+)", "SQN synchronization in AKA")],
     severity: "Moyenne"
   },
   {
     id: "sim-cloning",
-    title: "Clonage SIM",
+    title: t("Clonage SIM", "SIM cloning"),
     description:
-      "Compromission de Ki ou exploitation de challenge/reponse pour reproduire l'identite d'un abonne.",
+      t("Compromission de Ki ou exploitation de challenge/reponse pour reproduire l'identite d'un abonne.", "Exposure of Ki or weaknesses in legacy SIM implementations can allow impersonation."),
     impactedGenerations: ["2g"],
-    countermeasures: ["SIM durcie", "Limitation des tentatives", "Migration vers AKA moderne", "Supervision fraude"],
+    countermeasures: [t("SIM durcie", "Hardened SIM"), t("Limitation des tentatives", "Limit authentication attempts"), t("Migration vers AKA moderne", "Migrate to modern AKA"), t("Supervision fraude", "Fraud monitoring")],
     severity: "Elevee"
   },
   {
     id: "ss7-diameter",
     title: "SS7 / Diameter",
     description:
-      "Abus de la signalisation inter-operateur pour localiser un abonne, intercepter certains flux ou contourner des controles.",
+      t("Abus de la signalisation inter-operateur pour localiser un abonne, intercepter certains flux ou contourner des controles.", "Interconnection signaling abuse can expose location or redirect communications."),
     impactedGenerations: ["2g", "3g", "4g"],
-    countermeasures: ["Pare-feu SS7/Diameter", "Sondes", "Regles de roaming", "SOC operateur"],
+    countermeasures: [t("Pare-feu SS7/Diameter", "SS7/Diameter firewall"), t("Sondes", "Monitoring probes"), t("Regles de roaming", "Roaming policies"), t("SOC operateur", "Operator SOC")],
     severity: "Elevee"
   },
   {
     id: "simbox",
     title: "SIMBOX",
     description:
-      "Terminaison frauduleuse d'appels internationaux via des SIM locales, causant pertes de revenus et degradation de qualite.",
+      t("Terminaison frauduleuse d'appels internationaux via des SIM locales, causant pertes de revenus et degradation de qualite.", "International calls are fraudulently terminated through local SIMs, reducing revenue and service quality."),
     impactedGenerations: ["2g", "3g", "4g"],
-    countermeasures: ["Analyse CDR", "Detection volume/duree", "Correlation geographique", "Blocage SIM suspectes"],
+    countermeasures: [t("Analyse CDR", "Call detail record analysis"), t("Detection volume/duree", "Detect unusual call volumes and durations"), t("Correlation geographique", "Geographic correlation"), t("Blocage SIM suspectes", "Block suspicious SIMs")],
     severity: "Variable"
   },
   {
     id: "sba-api",
-    title: "Exposition SBA/API 5G",
+    title: t("Exposition SBA/API 5G", "5G service API exposure"),
     description:
-      "Mauvaise protection des fonctions 5G cloud-native, des API internes ou de l'exposition NEF/NRF.",
+      t("Mauvaise protection des fonctions 5G cloud-native, des API internes ou de l'exposition NEF/NRF.", "Poorly protected core services may allow unauthorized access to subscriber data."),
     impactedGenerations: ["5g"],
-    countermeasures: ["TLS", "Controle d'acces API", "Segmentation", "Journalisation et supervision"],
+    countermeasures: ["TLS", t("Controle d'acces API", "API access controls"), "Segmentation", t("Journalisation et supervision", "Logging and monitoring")],
     severity: "Moyenne"
   }
-];
+]));

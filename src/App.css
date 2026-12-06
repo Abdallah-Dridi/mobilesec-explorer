@@ -2788,3 +2788,21 @@ a { color: #146057; text-underline-offset: 3px; }
 @media (max-width: 600px) { .comparison-section, .references-section { padding: 16px; } .comparison-controls { align-items: stretch; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .comparison-section, .references-section { scroll-margin-top: 110px; }
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.language-switch {
+  font: inherit;
+  color: #146057;
+  background: white;
+  border: 1px solid #839c99;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
